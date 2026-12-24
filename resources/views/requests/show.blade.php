@@ -1,0 +1,55 @@
+@extends('layouts.app')
+@section('title', 'Solicitud '.$request->number.' - '.config('app.name'))
+@section('header-title', 'Solicitud '.$request->number)
+@section('content')
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-semibold">Solicitud de {{ mb_strtolower($request->type?->label() ?? '') }}</h2>
+                <p class="text-xs text-gray-500 mt-1">{{ $request->number }} · {{ $request->created_at?->format('d/m/Y H:i') }}</p>
+            </div>
+            <span class="rounded px-3 py-1 text-xs bg-blue-100 text-blue-700">{{ $request->status?->label() }}</span>
+        </div>
+        <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div><dt class="text-gray-500">Cliente</dt><dd>{{ $request->client?->displayName() ?? '—' }}</dd></div>
+            <div><dt class="text-gray-500">Sede</dt><dd>{{ $request->site?->name ?? '—' }}</dd></div>
+            <div><dt class="text-gray-500">Ticket</dt><dd>{{ $request->ticket?->number ?? '—' }}</dd></div>
+            <div><dt class="text-gray-500">Solicitante</dt><dd>{{ $request->requester?->name ?? '—' }}</dd></div>
+            <div><dt class="text-gray-500">Aprobado por</dt><dd>{{ $request->approver?->name ?? '—' }}</dd></div>
+            <div><dt class="text-gray-500">Implementada</dt><dd>{{ $request->implemented_at?->format('d/m/Y H:i') ?? '—' }}</dd></div>
+            <div class="sm:col-span-2"><dt class="text-gray-500">Descripción</dt><dd class="whitespace-pre-line">{{ $request->description }}</dd></div>
+            @if ($request->rejection_reason)
+                <div class="sm:col-span-2"><dt class="text-gray-500">Motivo de rechazo</dt><dd>{{ $request->rejection_reason }}</dd></div>
+            @endif
+        </dl>
+    </div>
+    <div class="space-y-6">
+        @if (! $request->status->isTerminal())
+            @can('approve', $request)
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-semibold mb-3">Decisión</h3>
+                    <form method="POST" action="{{ route('requests.decide', $request) }}" class="space-y-2">
+                        @csrf
+                        @method('PATCH')
+                        <select name="status" class="w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                            <option value="approved">Aprobar</option>
+                            @can('reject', $request)<option value="rejected">Rechazar</option>@endcan
+                        </select>
+                        <input name="reason" placeholder="Motivo (obligatorio al rechazar)" class="w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                        <button class="rounded bg-blue-600 px-3 py-1.5 text-xs text-white hover:bg-blue-700">Guardar decisión</button>
+                    </form>
+                </div>
+            @endcan
+            @can('implement', $request)
+                @if ($request->status === \App\Enums\RequestStatus::Approved)
+                    <form method="POST" action="{{ route('requests.implement', $request) }}">
+                        @csrf
+                        <button class="w-full rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700">Marcar implementada</button>
+                    </form>
+                @endif
+            @endcan
+        @endif
+    </div>
+</div>
+@endsection

@@ -1,0 +1,3622 @@
+Necesito un sistema que sirva para registrar equipos de variedad de indole, pueden ser de mantenimiento, como 
+repositorio medico, como informatico. 
+
+Pero ademas coloca un modulo que se encargue de la afiliacion, ya que cada equipo puede estar asociado a un cliente
+(afiliado) este paga mensual una cuota y accede a 1 PC 1 notebook, 1 tablet, 1 celular y una impresora(mantenimiento)
+ESTOS parametros de afiliacion son de una simple, que tiene asociado un monto. Este plan de esta cantidad de equipos
+debe ser flexible porque puede cambiar. La afiliacion doble debe cubrir el doble de equipos 
+
+Ademas un cliente debe tener dni, email, celular, estado de cuenta(moroso), domicilio, etc.
+
+Debe haber un especialista asignado, estos pueden ser: tecnico, ingeniero, etc.
+cada uno con sus datos personales 
+Estos se les asignan servicios a domicilio o remotos(anydesk, rustdesk) donde deben describir los servicios realizados
+Uns ecretario debe informar y cargar en sistema estos servicios y a que cliente/afiliado se le asigna lo mismo
+que si tiene una hora especificada de servicio.
+
+Ademas de esto los equipos se los puede recibir en el laboratorio por lo que debe contemplar el registro de los mismos, el estado en el que se los recibe
+que elementos le acopañan y si tiene clave, fecha de ingreso, fecha de egreso,  etc. 
+
+Desde el panel de gestion se deberia poder habilitar los modulos a medida, porque otra cosa que serviria seria 
+para hacer un registro/relevamiento de equipos, como un inventario, donde incluiria ya reportes, que sistema operativo tiene, marca, etc.
+si es a una empresa o un cliente/afiliado, si está en condiciones o fue dado de baja. 
+
+Ademas que contenga un modulo prespuesto para darles a los clientes en caso de que la reparacion de un equipo necesite un repuesto.
+
+
+-----------------------------------------------------------------------------------------
+# Desarrollo de un Sistema Profesional Modular de Gestión de Equipos, Afiliados y Servicios
+
+Quiero que desarrolles un sistema web profesional, modular, escalable y de bajo consumo de recursos para gestionar equipos, clientes/afiliados, planes de mantenimiento, especialistas, servicios técnicos, ingresos a laboratorio, inventario y presupuestos.
+
+El sistema debe estar diseñado desde el inicio para permitir activar o desactivar módulos según las necesidades de cada instalación.
+
+No quiero un prototipo visual ni código de ejemplo. Quiero una arquitectura real, funcional y preparada para producción.
+
+---
+
+# 1. Objetivo general
+
+El sistema debe permitir registrar y gestionar diferentes tipos de equipos y activos.
+
+Debe poder utilizarse en distintos contextos:
+
+* Empresa de soporte y mantenimiento informático.
+* Servicio técnico.
+* Laboratorio de reparación.
+* Registro e inventario de equipos.
+* Relevamiento técnico de activos.
+* Gestión de equipos médicos.
+* Repositorio o inventario de equipamiento.
+* Gestión de equipos pertenecientes a clientes, afiliados o empresas.
+
+La arquitectura debe ser genérica. El sistema no debe estar limitado únicamente a computadoras.
+
+Un equipo podría ser, por ejemplo:
+
+* PC.
+* Notebook.
+* Servidor.
+* Tablet.
+* Celular.
+* Impresora.
+* Cámara IP.
+* Monitor.
+* Router.
+* Switch.
+* Equipo médico.
+* Instrumento técnico.
+* Maquinaria.
+* Otro tipo de activo configurable.
+
+---
+
+# 2. Stack tecnológico obligatorio recomendado
+
+Desarrollar utilizando:
+
+## Backend
+
+* Laravel 12 o versión estable más reciente compatible.
+* PHP 8.4 o versión estable recomendada.
+* Arquitectura MVC.
+* Service Layer para lógica de negocio compleja.
+* Form Requests para validaciones.
+* Policies/Gates para autorización.
+* Eloquent ORM.
+* Migraciones y seeders.
+* API preparada para futura integración externa.
+
+## Base de datos
+
+Utilizar PostgreSQL.
+
+La base debe estar correctamente normalizada.
+
+Crear:
+
+* Foreign keys.
+* Índices.
+* Constraints.
+* Unique constraints cuando corresponda.
+* Soft deletes cuando sea apropiado.
+* Campos created_at y updated_at.
+* Auditoría para operaciones importantes.
+
+---
+
+# 3. Frontend
+
+Utilizar:
+
+* Laravel Blade.
+* Livewire.
+* Alpine.js.
+* Tailwind CSS.
+
+La interfaz debe ser:
+
+* Responsive.
+* Rápida.
+* Moderna.
+* Profesional.
+* Accesible.
+* Funcional en computadoras, tablets y celulares.
+
+Evitar crear un frontend SPA separado innecesariamente.
+
+No utilizar React, Vue o Next.js salvo que exista una razón técnica justificada.
+
+La prioridad es:
+
+1. Bajo consumo de recursos.
+2. Fácil mantenimiento.
+3. Rapidez.
+4. Estabilidad.
+5. Escalabilidad.
+
+---
+
+# 4. Infraestructura y despliegue
+
+El sistema debe incluir Docker Compose.
+
+Servicios iniciales:
+
+* nginx.
+* php-fpm / aplicación Laravel.
+* PostgreSQL.
+
+Redis debe ser opcional.
+
+Para instalaciones pequeñas, el sistema debe poder funcionar correctamente sin Redis.
+
+Node.js no debe quedar ejecutándose permanentemente en producción.
+
+Node.js solamente debe utilizarse durante:
+
+* Desarrollo.
+* Compilación de assets.
+
+La producción debe utilizar los assets compilados.
+
+Incluir:
+
+* docker-compose.yml.
+* Dockerfile optimizado.
+* Configuración de Nginx.
+* Variables de entorno mediante .env.
+* Ejemplo .env.example.
+* Script o documentación de instalación.
+* Configuración preparada para producción.
+
+El sistema debe poder ejecutarse con pocos recursos en un servidor pequeño.
+
+Optimizar:
+
+* Caché de configuración.
+* Caché de rutas.
+* Caché de vistas.
+* Consultas SQL.
+* Índices.
+* Paginación.
+* Carga diferida cuando sea posible.
+
+---
+
+# 5. Arquitectura modular
+
+El sistema debe contar con un módulo central de administración.
+
+Desde el panel administrativo debe ser posible:
+
+* Activar módulos.
+* Desactivar módulos.
+* Configurar módulos.
+* Determinar qué roles pueden acceder a cada módulo.
+
+Los módulos inicialmente serán:
+
+1. Dashboard.
+2. Clientes y afiliados.
+3. Planes de afiliación.
+4. Equipos.
+5. Especialistas.
+6. Servicios técnicos.
+7. Agenda.
+8. Ingreso a laboratorio.
+9. Inventario y relevamiento.
+10. Presupuestos.
+11. Facturación/cuentas, inicialmente básica.
+12. Reportes.
+13. Usuarios y permisos.
+14. Configuración general.
+15. Auditoría.
+
+La desactivación de un módulo no debe eliminar información.
+
+Simplemente debe:
+
+* Ocultar el módulo.
+* Impedir el acceso.
+* Mantener los datos.
+
+Diseñar una tabla o mecanismo de configuración de módulos.
+
+---
+
+# 6. Gestión de clientes y afiliados
+
+Debe existir una entidad Cliente.
+
+Un cliente puede ser:
+
+* Persona física.
+* Empresa.
+* Organización.
+
+Datos mínimos:
+
+## Persona
+
+* Nombre.
+* Apellido.
+* DNI.
+* CUIT opcional.
+* Fecha de nacimiento opcional.
+* Email.
+* Teléfono.
+* Celular.
+* Domicilio.
+* Localidad.
+* Provincia.
+* Código postal.
+* Observaciones.
+
+## Empresa
+
+* Razón social.
+* CUIT.
+* Nombre de contacto.
+* Email.
+* Teléfono.
+* Domicilio.
+* Observaciones.
+
+El sistema debe permitir agregar campos adicionales en el futuro.
+
+---
+
+# 7. Estado de cuenta del cliente
+
+Cada cliente debe tener un estado de cuenta.
+
+Estados iniciales:
+
+* Activo.
+* Al día.
+* Pendiente.
+* Moroso.
+* Suspendido.
+* Inactivo.
+
+El estado debe poder calcularse automáticamente según las reglas de afiliación y pagos.
+
+La cantidad de cuotas vencidas para considerar a un cliente moroso debe ser configurable.
+
+Ejemplo:
+
+Si debe 3 cuotas:
+
+estado = Moroso
+
+Pero este número debe poder modificarse desde configuración.
+
+---
+
+# 8. Módulo de afiliaciones
+
+Un cliente puede contratar una afiliación o plan de mantenimiento.
+
+La afiliación debe ser flexible.
+
+No debe estar programada de forma rígida únicamente para:
+
+* 1 PC.
+* 1 notebook.
+* 1 tablet.
+* 1 celular.
+* 1 impresora.
+
+Estos valores deben existir como configuración inicial de un plan, pero el administrador debe poder modificarlos.
+
+---
+
+# 9. Planes de afiliación
+
+Crear una entidad Plan de Afiliación.
+
+Ejemplos iniciales:
+
+## Plan Simple
+
+Valor mensual configurable.
+
+Incluye inicialmente:
+
+* 1 PC.
+* 1 notebook.
+* 1 tablet.
+* 1 celular.
+* 1 impresora.
+
+## Plan Doble
+
+Debe permitir configurar automáticamente o manualmente el doble de capacidad.
+
+Inicialmente:
+
+* 2 PC.
+* 2 notebooks.
+* 2 tablets.
+* 2 celulares.
+* 2 impresoras.
+
+Sin embargo, estos valores deben poder modificarse.
+
+---
+
+# 10. Estructura flexible de los planes
+
+No crear columnas rígidas como:
+
+pc_limit
+notebook_limit
+tablet_limit
+
+Como única solución.
+
+Diseñar una estructura flexible basada en:
+
+Plan
+→ PlanItem o PlanEquipmentAllowance
+→ Tipo de equipo
+→ Cantidad permitida.
+
+Ejemplo conceptual:
+
+Plan Simple
+
+| Tipo      | Cantidad |
+| --------- | -------: |
+| PC        |        1 |
+| Notebook  |        1 |
+| Tablet    |        1 |
+| Celular   |        1 |
+| Impresora |        1 |
+
+El administrador debe poder:
+
+* Crear nuevos tipos.
+* Eliminar tipos.
+* Modificar cantidades.
+* Modificar precios.
+* Crear nuevos planes.
+* Duplicar planes.
+
+---
+
+# 11. Afiliación del cliente
+
+Una afiliación debe contener:
+
+* Cliente.
+* Plan contratado.
+* Fecha de inicio.
+* Fecha de finalización opcional.
+* Estado.
+* Monto mensual.
+* Día de vencimiento.
+* Observaciones.
+
+Estados:
+
+* Activa.
+* Suspendida.
+* Cancelada.
+* Finalizada.
+* Morosa.
+
+Importante:
+
+El monto de la afiliación debe quedar guardado como valor histórico.
+
+Si posteriormente cambia el precio del plan, las afiliaciones existentes no deben modificarse automáticamente.
+
+---
+
+# 12. Equipos asociados a clientes
+
+Cada equipo puede estar asociado opcionalmente a:
+
+* Un cliente.
+* Una afiliación.
+* Una empresa.
+* Una organización.
+
+El sistema debe poder determinar:
+
+* Cuántos equipos tiene un cliente.
+* Cuántos están cubiertos por una afiliación.
+* Cuántos exceden el límite del plan.
+* Qué tipo de equipos están registrados.
+
+Si un cliente supera la cantidad permitida por el plan:
+
+Mostrar una advertencia.
+
+Ejemplo:
+
+Plan Simple permite:
+
+1 PC.
+
+Cliente tiene:
+
+2 PC.
+
+Mostrar:
+
+1/1 cubierto.
+1 equipo excedente.
+
+El sistema no necesariamente debe bloquear el registro. Esto debe ser configurable.
+
+---
+
+# 13. Módulo de equipos
+
+Cada equipo debe tener una ficha completa.
+
+Campos generales:
+
+* Código interno único.
+* Código de barras o QR opcional.
+* Tipo de equipo.
+* Categoría.
+* Marca.
+* Modelo.
+* Número de serie.
+* Año opcional.
+* Fecha de adquisición opcional.
+* Propietario.
+* Cliente asociado.
+* Empresa asociada.
+* Ubicación.
+* Estado.
+* Condición.
+* Observaciones.
+
+Estados posibles:
+
+* Activo.
+* En mantenimiento.
+* En laboratorio.
+* Fuera de servicio.
+* Dado de baja.
+* Vendido.
+* Extraviado.
+* Otro configurable.
+
+Condición:
+
+* Excelente.
+* Buena.
+* Regular.
+* Mala.
+* No funcional.
+
+---
+
+# 14. Ficha técnica dinámica
+
+Los diferentes tipos de equipos necesitan campos distintos.
+
+Por ejemplo:
+
+Una PC puede tener:
+
+* Procesador.
+* RAM.
+* Disco.
+* Sistema operativo.
+* Dirección IP.
+* MAC.
+* Placa madre.
+
+Una impresora puede tener:
+
+* Tecnología.
+* Tipo de cartucho.
+* Contador de páginas.
+
+Un equipo médico puede tener:
+
+* Fabricante.
+* Número de registro.
+* Fecha de calibración.
+* Próximo mantenimiento.
+
+Por lo tanto, diseñar un sistema de:
+
+Tipos de equipo
+→ Plantillas o atributos dinámicos.
+
+El administrador debe poder definir campos adicionales por tipo.
+
+Ejemplo:
+
+Tipo: PC
+
+Campos:
+
+* Procesador.
+* Memoria RAM.
+* Disco.
+* Sistema operativo.
+
+Tipo: Equipo médico
+
+Campos:
+
+* Fecha de calibración.
+* Número de registro.
+* Próximo control.
+
+---
+
+# 15. Inventario y relevamiento
+
+Debe existir un módulo específico para relevamiento e inventario.
+
+Debe permitir registrar:
+
+* Equipos.
+* Estado.
+* Ubicación.
+* Responsable.
+* Empresa.
+* Cliente.
+* Fecha de relevamiento.
+* Técnico responsable.
+* Fotografías.
+* Observaciones.
+
+Debe poder utilizarse para hacer un relevamiento masivo.
+
+Ejemplo:
+
+Una empresa solicita inventariar 200 equipos.
+
+El técnico debe poder registrar rápidamente:
+
+* Código.
+* Tipo.
+* Marca.
+* Modelo.
+* Número de serie.
+* Sistema operativo.
+* Estado.
+* Ubicación.
+* Observaciones.
+
+El sistema debe permitir importar datos desde:
+
+* CSV.
+* Excel.
+
+También exportar:
+
+* Excel.
+* CSV.
+* PDF.
+
+---
+
+# 16. Especialistas y personal técnico
+
+Debe existir una entidad Especialista.
+
+Tipos iniciales:
+
+* Técnico.
+* Ingeniero.
+* Especialista médico.
+* Instalador.
+* Soporte remoto.
+* Otro.
+
+Cada especialista debe tener:
+
+* Nombre.
+* Apellido.
+* DNI.
+* Email.
+* Teléfono.
+* Celular.
+* Dirección opcional.
+* Especialidad.
+* Tipo de profesional.
+* Estado.
+* Observaciones.
+
+Un especialista puede estar asociado a un usuario del sistema.
+
+---
+
+# 17. Roles del sistema
+
+Implementar un sistema robusto de roles y permisos.
+
+Roles iniciales:
+
+* Superadministrador.
+* Administrador.
+* Secretario/a.
+* Técnico.
+* Ingeniero.
+* Especialista.
+* Operador.
+* Solo lectura.
+
+Los permisos deben poder asignarse granularmente.
+
+Ejemplo:
+
+* equipment.view
+
+* equipment.create
+
+* equipment.update
+
+* equipment.delete
+
+* clients.view
+
+* clients.create
+
+* clients.update
+
+* services.assign
+
+* services.close
+
+* budgets.create
+
+* budgets.approve
+
+No depender exclusivamente del nombre del rol.
+
+---
+
+# 18. Módulo de servicios técnicos
+
+Debe existir una entidad Servicio u Orden de Servicio.
+
+Un servicio puede ser:
+
+* A domicilio.
+* Remoto.
+* En laboratorio.
+* Interno.
+* Preventivo.
+* Correctivo.
+* Instalación.
+* Relevamiento.
+* Otro configurable.
+
+Cada servicio debe tener:
+
+* Número único.
+* Cliente.
+* Afiliación opcional.
+* Equipo o múltiples equipos.
+* Tipo de servicio.
+* Prioridad.
+* Estado.
+* Fecha de solicitud.
+* Fecha programada.
+* Hora programada.
+* Especialista asignado.
+* Usuario que cargó la solicitud.
+* Descripción del problema.
+* Diagnóstico.
+* Trabajo realizado.
+* Repuestos utilizados.
+* Tiempo empleado.
+* Fecha de finalización.
+* Observaciones.
+
+Estados:
+
+* Pendiente.
+* Programado.
+* Asignado.
+* En proceso.
+* Esperando repuesto.
+* Finalizado.
+* Cancelado.
+
+---
+
+# 19. Servicios cargados por secretaría
+
+Un secretario debe poder:
+
+1. Buscar al cliente.
+2. Ver sus afiliaciones.
+3. Ver sus equipos.
+4. Registrar una solicitud.
+5. Elegir un equipo.
+6. Indicar el tipo de servicio.
+7. Agregar una descripción.
+8. Seleccionar modalidad.
+9. Asignar fecha y hora.
+10. Asignar un especialista.
+
+El sistema debe registrar:
+
+* Quién creó el servicio.
+* Cuándo lo creó.
+* Quién modificó el servicio.
+* Historial de cambios.
+
+---
+
+# 20. Servicios remotos
+
+Los servicios remotos pueden utilizar herramientas como:
+
+* RustDesk.
+* AnyDesk.
+* Otra herramienta configurable.
+
+El sistema no necesita controlar directamente estas aplicaciones inicialmente.
+
+Debe registrar:
+
+* Tipo de conexión.
+* Identificador remoto opcional.
+* Fecha.
+* Hora.
+* Duración.
+* Técnico responsable.
+* Descripción del trabajo realizado.
+
+La integración futura mediante API debe quedar prevista, pero no es obligatorio implementarla en la primera versión.
+
+---
+
+# 21. Agenda
+
+Implementar una agenda de servicios.
+
+Debe permitir visualizar:
+
+* Día.
+* Semana.
+* Mes.
+
+Mostrar:
+
+* Cliente.
+* Tipo de servicio.
+* Especialista.
+* Hora.
+* Estado.
+
+Permitir:
+
+* Crear.
+* Editar.
+* Reprogramar.
+* Cancelar.
+* Reasignar especialista.
+
+Evitar sobrecargar el sistema.
+
+Utilizar una solución JavaScript liviana para calendario.
+
+---
+
+# 22. Módulo de laboratorio
+
+Cuando un cliente deja un equipo físicamente en el laboratorio, debe generarse un registro de ingreso.
+
+Debe incluir:
+
+## Datos del cliente
+
+* Cliente.
+* Documento.
+* Teléfono.
+
+## Datos del equipo
+
+* Tipo.
+* Marca.
+* Modelo.
+* Número de serie.
+
+## Estado de ingreso
+
+Registrar el estado visual y técnico del equipo.
+
+Ejemplo:
+
+* Pantalla rota.
+* Carcasa rayada.
+* No enciende.
+* Falta batería.
+* Puerto USB dañado.
+
+Debe permitir:
+
+* Texto.
+* Lista de condiciones.
+* Fotografías.
+
+---
+
+# 23. Elementos que acompañan al equipo
+
+Registrar elementos entregados.
+
+Ejemplo:
+
+* Cargador.
+* Fuente.
+* Batería.
+* Cable.
+* Mouse.
+* Teclado.
+* Funda.
+* Disco externo.
+* Otro.
+
+La estructura debe permitir múltiples elementos.
+
+También permitir registrar:
+
+* Cantidad.
+* Descripción.
+* Estado.
+
+---
+
+# 24. Credenciales y contraseñas
+
+El sistema puede necesitar registrar que un equipo tiene credenciales de acceso.
+
+Por seguridad:
+
+NO guardar contraseñas en texto plano.
+
+Implementar almacenamiento cifrado utilizando mecanismos seguros de Laravel.
+
+El acceso a esta información debe estar limitado mediante permisos específicos.
+
+Registrar auditoría de:
+
+* Usuario que consultó.
+* Fecha.
+* Acción.
+
+---
+
+# 25. Orden de ingreso
+
+Al ingresar un equipo al laboratorio generar:
+
+* Número de ingreso.
+* Fecha y hora.
+* Cliente.
+* Equipo.
+* Estado de recepción.
+* Accesorios.
+* Problema informado.
+
+Debe poder generarse un comprobante imprimible.
+
+Incluir:
+
+* Código.
+* QR opcional.
+* Datos del cliente.
+* Datos del equipo.
+* Fecha de ingreso.
+* Estado recibido.
+
+---
+
+# 26. Egreso del laboratorio
+
+Registrar:
+
+* Fecha de egreso.
+* Técnico responsable.
+* Diagnóstico.
+* Trabajo realizado.
+* Repuestos utilizados.
+* Estado final.
+* Observaciones.
+
+El sistema debe mantener el historial completo.
+
+---
+
+# 27. Módulo de presupuestos
+
+Debe existir un sistema de presupuestos.
+
+Un presupuesto puede estar asociado a:
+
+* Cliente.
+* Equipo.
+* Servicio.
+* Ingreso de laboratorio.
+
+Debe contener:
+
+* Número de presupuesto.
+* Fecha.
+* Validez.
+* Cliente.
+* Descripción.
+* Estado.
+
+Items:
+
+* Producto.
+* Repuesto.
+* Mano de obra.
+* Servicio.
+* Cantidad.
+* Precio unitario.
+* Descuento.
+* Subtotal.
+
+Totales:
+
+* Subtotal.
+* Impuestos configurables.
+* Total.
+
+Estados:
+
+* Borrador.
+* Enviado.
+* Aprobado.
+* Rechazado.
+* Vencido.
+* Convertido en trabajo.
+
+---
+
+# 28. Repuestos
+
+Implementar inicialmente un catálogo simple de repuestos.
+
+Campos:
+
+* Código.
+* Nombre.
+* Categoría.
+* Marca compatible.
+* Costo.
+* Precio.
+* Stock opcional.
+* Stock mínimo.
+* Proveedor opcional.
+
+El módulo debe poder crecer posteriormente hacia un inventario completo.
+
+---
+
+# 29. Relación entre presupuesto y reparación
+
+Cuando un presupuesto sea aprobado:
+
+Debe poder:
+
+1. Asociar los repuestos al servicio.
+2. Registrar el trabajo autorizado.
+3. Cambiar el estado del servicio.
+4. Registrar posteriormente la reparación realizada.
+
+No modificar automáticamente el presupuesto original.
+
+Mantener historial.
+
+---
+
+# 30. Facturación y cuotas
+
+Inicialmente implementar un módulo básico de cuentas.
+
+Cada afiliación debe poder generar cargos mensuales.
+
+Registrar:
+
+* Período.
+* Fecha de vencimiento.
+* Monto.
+* Estado.
+* Fecha de pago.
+* Método de pago.
+* Observaciones.
+
+Estados:
+
+* Pendiente.
+* Pagado.
+* Vencido.
+* Cancelado.
+
+El sistema debe poder determinar automáticamente:
+
+* Cantidad de cuotas vencidas.
+* Deuda total.
+* Estado del afiliado.
+
+La generación automática de cuotas debe implementarse mediante Laravel Scheduler.
+
+No crear un proceso permanente innecesario.
+
+Debe poder ejecutarse mediante cron.
+
+---
+
+# 31. Dashboard
+
+Crear un dashboard administrativo.
+
+Mostrar:
+
+* Clientes activos.
+* Afiliados activos.
+* Clientes morosos.
+* Servicios pendientes.
+* Servicios programados para hoy.
+* Equipos en laboratorio.
+* Presupuestos pendientes.
+* Presupuestos aprobados.
+* Equipos dados de baja.
+
+Utilizar consultas eficientes.
+
+No cargar grandes cantidades de información innecesariamente.
+
+---
+
+# 32. Reportes
+
+Crear un módulo de reportes.
+
+Reportes iniciales:
+
+## Clientes
+
+* Clientes activos.
+* Clientes morosos.
+* Clientes sin afiliación.
+
+## Afiliaciones
+
+* Afiliaciones activas.
+* Afiliaciones vencidas.
+* Ingresos estimados.
+* Deuda.
+
+## Equipos
+
+* Equipos por tipo.
+* Equipos por cliente.
+* Equipos activos.
+* Equipos dados de baja.
+* Equipos en mantenimiento.
+
+## Servicios
+
+* Servicios por técnico.
+* Servicios por cliente.
+* Servicios por período.
+* Servicios remotos.
+* Servicios a domicilio.
+* Tiempo promedio de resolución.
+
+## Laboratorio
+
+* Equipos ingresados.
+* Equipos pendientes.
+* Tiempo promedio en laboratorio.
+
+## Presupuestos
+
+* Pendientes.
+* Aprobados.
+* Rechazados.
+* Facturación estimada.
+
+Los reportes deben permitir filtros por fecha.
+
+Exportar:
+
+* CSV.
+* Excel.
+* PDF.
+
+---
+
+# 33. Auditoría
+
+Implementar auditoría para acciones importantes.
+
+Registrar:
+
+* Usuario.
+* Fecha.
+* Acción.
+* Módulo.
+* Registro afectado.
+* Valores anteriores cuando corresponda.
+* Valores nuevos cuando corresponda.
+
+Ejemplos:
+
+* Cliente creado.
+* Cliente modificado.
+* Equipo dado de baja.
+* Servicio reasignado.
+* Presupuesto aprobado.
+* Credencial consultada.
+
+La auditoría debe ser consultable únicamente por usuarios autorizados.
+
+---
+
+# 34. Archivos y fotografías
+
+Permitir adjuntar archivos a:
+
+* Clientes.
+* Equipos.
+* Servicios.
+* Ingresos a laboratorio.
+* Presupuestos.
+
+Tipos:
+
+* JPG.
+* PNG.
+* PDF.
+* Documentos permitidos configurables.
+
+Implementar:
+
+* Validación.
+* Límites de tamaño configurables.
+* Nombres seguros.
+* Almacenamiento organizado.
+
+La arquitectura debe permitir utilizar posteriormente:
+
+* Disco local.
+* S3.
+* MinIO.
+
+---
+
+# 35. Búsqueda global
+
+Implementar una búsqueda rápida.
+
+Debe permitir buscar por:
+
+* Cliente.
+* DNI.
+* Email.
+* Teléfono.
+* Código de equipo.
+* Número de serie.
+* Número de servicio.
+* Número de presupuesto.
+
+Utilizar índices adecuados.
+
+---
+
+# 36. Notificaciones
+
+Diseñar un sistema de notificaciones preparado para:
+
+* Notificaciones internas.
+* Email.
+* WhatsApp en una futura integración.
+
+Eventos iniciales:
+
+* Servicio asignado.
+* Servicio próximo.
+* Equipo recibido.
+* Presupuesto creado.
+* Presupuesto aprobado.
+* Cuota vencida.
+
+No implementar WhatsApp mediante soluciones no oficiales.
+
+Dejar una interfaz preparada para proveedores oficiales.
+
+---
+
+# 37. Seguridad
+
+Implementar:
+
+* CSRF.
+* Protección XSS.
+* Validación de inputs.
+* Rate limiting.
+* Password hashing.
+* Control de permisos.
+* Cifrado para información sensible.
+* Protección de archivos.
+* Auditoría.
+
+No exponer:
+
+* Contraseñas.
+* Tokens.
+* Claves.
+* Variables de entorno.
+
+---
+
+# 38. API
+
+Preparar una API versionada:
+
+/api/v1/
+
+Inicialmente protegerla con autenticación.
+
+No es necesario exponer todos los endpoints públicamente.
+
+La API debe permitir futura integración con:
+
+* Aplicación móvil.
+* Sistema externo.
+* Portal del cliente.
+* Herramientas de soporte.
+
+Documentar la API.
+
+---
+
+# 39. Base de datos
+
+Antes de comenzar a programar:
+
+1. Analizar todos los requerimientos.
+2. Diseñar el modelo relacional.
+3. Identificar entidades.
+4. Identificar relaciones.
+5. Crear migraciones.
+6. Crear índices.
+7. Crear restricciones.
+
+Entidades probables:
+
+* users
+* roles
+* permissions
+* modules
+* clients
+* companies
+* affiliations
+* plans
+* plan_items
+* equipment_types
+* equipment_attribute_definitions
+* equipment
+* equipment_attribute_values
+* specialists
+* services
+* service_equipment
+* service_history
+* appointments
+* laboratory_entries
+* laboratory_entry_items
+* budgets
+* budget_items
+* spare_parts
+* invoices o affiliation_charges
+* payments
+* attachments
+* audit_logs
+* notifications
+* settings
+
+Estas entidades pueden modificarse si existe una arquitectura mejor.
+
+---
+
+# 40. Reglas importantes de diseño
+
+No crear una aplicación monolítica desordenada.
+
+Utilizar:
+
+* Módulos lógicos.
+* Services.
+* Actions cuando corresponda.
+* Policies.
+* Events.
+* Listeners.
+* Jobs.
+* Form Requests.
+* Repositories solamente si realmente aportan valor.
+
+Evitar patrones innecesarios.
+
+Priorizar código claro y mantenible.
+
+Aplicar principios:
+
+* SOLID cuando corresponda.
+* DRY.
+* KISS.
+* Separación de responsabilidades.
+
+---
+
+# 41. Rendimiento y bajo consumo
+
+Este punto es prioritario.
+
+El sistema debe funcionar correctamente en un servidor con recursos moderados.
+
+Optimizar:
+
+* N+1 queries.
+* Eager loading.
+* Paginación.
+* Índices.
+* Caché selectiva.
+* Assets compilados.
+* OPcache.
+* PHP-FPM correctamente configurado.
+* Nginx.
+
+No instalar servicios adicionales si no son necesarios.
+
+Redis debe ser opcional.
+
+No utilizar microservicios.
+
+No utilizar Kubernetes.
+
+No utilizar una arquitectura distribuida para esta primera versión.
+
+El objetivo es:
+
+Una aplicación monolítica modular bien estructurada.
+
+---
+
+# 42. Docker
+
+Crear una estructura Docker profesional.
+
+Ejemplo conceptual:
+
+services:
+
+* nginx
+* app
+* postgres
+
+Opcionalmente:
+
+* redis
+* mailpit para desarrollo
+
+No incluir herramientas de desarrollo innecesarias en la imagen de producción.
+
+Utilizar imágenes optimizadas.
+
+---
+
+# 43. Pruebas
+
+Implementar pruebas para funcionalidades críticas.
+
+Priorizar:
+
+* Autenticación.
+* Permisos.
+* Afiliaciones.
+* Límites de planes.
+* Generación de cuotas.
+* Cambio automático de estado moroso.
+* Servicios.
+* Presupuestos.
+* Ingreso y egreso de laboratorio.
+
+---
+
+# 44. Datos iniciales
+
+Crear seeders para generar:
+
+* Usuario administrador.
+* Roles iniciales.
+* Permisos.
+* Tipos de equipos.
+* Estados.
+* Plan Simple.
+* Plan Doble.
+* Especialidades iniciales.
+
+No utilizar datos falsos obligatorios en producción.
+
+---
+
+# 45. Experiencia de usuario
+
+La interfaz debe incluir:
+
+* Sidebar.
+* Navegación modular.
+* Breadcrumbs.
+* Tablas con filtros.
+* Búsqueda.
+* Paginación.
+* Formularios claros.
+* Validaciones visuales.
+* Confirmaciones antes de eliminar o dar de baja.
+* Estados visuales.
+* Historial cuando corresponda.
+
+No sobrecargar la interfaz con animaciones.
+
+Priorizar velocidad y claridad.
+
+---
+
+# 46. Implementación por fases
+
+Desarrollar el sistema en fases para mantener el proyecto controlado.
+
+## Fase 1: Base del sistema
+
+Implementar:
+
+* Docker.
+* Laravel.
+* PostgreSQL.
+* Nginx.
+* Autenticación.
+* Usuarios.
+* Roles.
+* Permisos.
+* Módulos.
+* Configuración.
+* Auditoría básica.
+
+## Fase 2: Clientes y afiliaciones
+
+Implementar:
+
+* Clientes.
+* Empresas.
+* Planes.
+* Afiliaciones.
+* Cuotas.
+* Estado moroso.
+
+## Fase 3: Equipos
+
+Implementar:
+
+* Tipos.
+* Equipos.
+* Campos dinámicos.
+* Asociación a clientes.
+* Límites por plan.
+
+## Fase 4: Especialistas y servicios
+
+Implementar:
+
+* Especialistas.
+* Servicios.
+* Asignaciones.
+* Agenda.
+* Servicios remotos.
+* Historial.
+
+## Fase 5: Laboratorio
+
+Implementar:
+
+* Ingreso.
+* Estado.
+* Accesorios.
+* Fotografías.
+* Credenciales cifradas.
+* Egreso.
+* Comprobante.
+
+## Fase 6: Presupuestos
+
+Implementar:
+
+* Presupuestos.
+* Items.
+* Repuestos.
+* Aprobaciones.
+* Relación con servicios.
+
+## Fase 7: Inventario y reportes
+
+Implementar:
+
+* Relevamiento.
+* Importación.
+* Exportación.
+* Reportes.
+* Dashboard avanzado.
+
+---
+
+# 47. Forma de trabajo requerida
+
+Antes de comenzar a generar grandes cantidades de código:
+
+1. Analizar todos los requerimientos.
+2. Proponer la arquitectura final.
+3. Mostrar la estructura de directorios.
+4. Diseñar el esquema de base de datos.
+5. Explicar las relaciones principales.
+6. Crear un plan de implementación por fases.
+7. Identificar posibles inconsistencias.
+8. Proponer mejoras.
+
+Luego comenzar la implementación.
+
+No reemplazar archivos completos innecesariamente.
+
+Antes de modificar una funcionalidad existente:
+
+* Analizar el código relacionado.
+* Identificar dependencias.
+* Explicar brevemente qué se modificará.
+* Realizar cambios consistentes.
+
+---
+
+# 48. Resultado esperado
+
+El resultado final debe ser un sistema profesional que pueda utilizarse como base para una empresa de:
+
+* Soporte técnico.
+* Mantenimiento informático.
+* Gestión de afiliados.
+* Inventario.
+* Relevamiento.
+* Laboratorio técnico.
+* Gestión de activos.
+* Gestión de equipos especializados o médicos.
+
+Debe ser modular y permitir que una instalación utilice solamente:
+
+Ejemplo A:
+
+* Clientes.
+* Equipos.
+* Inventario.
+
+Ejemplo B:
+
+* Afiliaciones.
+* Servicios.
+* Técnicos.
+
+Ejemplo C:
+
+* Laboratorio.
+* Presupuestos.
+* Repuestos.
+
+Ejemplo D:
+
+Todos los módulos.
+
+La desactivación de módulos no debe romper las relaciones existentes ni eliminar datos.
+
+El proyecto debe quedar documentado, organizado y preparado para continuar agregando funcionalidades en el futuro.
+
+# 49. Identificación mediante códigos QR
+
+Ampliar el módulo de Equipos, Inventario y Relevamiento incorporando un sistema completo de identificación mediante códigos QR.
+
+Cada equipo debe poder tener un identificador único generado automáticamente por el sistema.
+
+El código QR debe estar asociado permanentemente al registro del equipo.
+
+El sistema debe generar un identificador interno único, por ejemplo:
+
+EQ-0000001
+
+Este identificador no debe cambiar aunque posteriormente se modifiquen:
+
+* Cliente.
+* Empresa propietaria.
+* Marca.
+* Modelo.
+* Estado.
+* Ubicación.
+
+## Generación del código QR
+
+Desde la ficha de cada equipo debe existir un apartado denominado:
+
+**Identificación QR**
+
+El usuario debe poder:
+
+* Generar QR automáticamente.
+* Regenerar una representación gráfica del QR sin modificar el identificador interno.
+* Descargar el QR.
+* Imprimir el QR.
+* Generar etiquetas.
+* Generar múltiples etiquetas para varios equipos seleccionados.
+
+El contenido del QR debe ser configurable.
+
+Por defecto, el QR no debe almacenar toda la información del equipo directamente, para evitar códigos excesivamente grandes y permitir actualizar la información sin tener que reemplazar físicamente la etiqueta.
+
+La opción recomendada debe ser que el QR contenga una URL o identificador seguro.
+
+Ejemplo:
+
+https://dominio.com/e/UUID-O-CODIGO-SEGURO
+
+Al escanear el QR, el sistema debe identificar el equipo y mostrar la información permitida según la configuración y los permisos.
+
+---
+
+# 50. Información mostrada al escanear un QR
+
+El administrador debe poder configurar qué información puede visualizarse al escanear el código QR.
+
+Por ejemplo:
+
+* Código interno.
+* Tipo de equipo.
+* Marca.
+* Modelo.
+* Número de serie parcial o completo.
+* Empresa propietaria.
+* Cliente asociado.
+* Ubicación.
+* Estado.
+* Fecha del último relevamiento.
+
+Debe existir la posibilidad de definir dos tipos de acceso:
+
+## QR público
+
+Puede mostrar solamente información básica autorizada.
+
+Ejemplo:
+
+* Código del equipo.
+* Tipo.
+* Marca.
+* Modelo.
+* Empresa responsable.
+* Mensaje de contacto.
+
+No debe mostrar información sensible.
+
+## QR privado
+
+Debe requerir autenticación en el sistema para acceder a toda la ficha del equipo.
+
+---
+
+# 51. Escaneo de QR desde el sistema
+
+La aplicación debe permitir utilizar la cámara de:
+
+* Celulares.
+* Tablets.
+* Notebooks con cámara.
+
+Debe existir una opción:
+
+**Escanear equipo**
+
+El usuario autorizado podrá abrir el lector QR desde el navegador.
+
+Al detectar un QR válido:
+
+1. Buscar el equipo.
+2. Abrir su ficha.
+3. Permitir iniciar un relevamiento.
+4. Registrar mantenimiento.
+5. Registrar cambio de estado.
+6. Registrar ubicación.
+7. Consultar historial.
+
+Esto debe facilitar el relevamiento masivo.
+
+Ejemplo de flujo:
+
+El técnico llega a una empresa.
+
+Escanea el QR de una computadora.
+
+El sistema identifica:
+
+EQ-000245
+
+Luego puede registrar:
+
+* Estado actual.
+* Ubicación.
+* Observaciones.
+* Fotografías.
+* Sistema operativo.
+* Cambios de hardware.
+* Si el equipo continúa operativo.
+* Si fue dado de baja.
+
+---
+
+# 52. Generación masiva de códigos QR
+
+Desde el módulo de Equipos debe ser posible seleccionar múltiples equipos y ejecutar:
+
+**Generar etiquetas QR**
+
+El sistema debe permitir generar:
+
+* Un QR individual.
+* Una hoja completa de QR.
+* Un PDF imprimible.
+* Diferentes tamaños de etiqueta.
+
+Ejemplos de tamaños:
+
+* Pequeño.
+* Mediano.
+* Grande.
+* Personalizado.
+
+El usuario debe poder seleccionar:
+
+* Qué equipos incluir.
+* Cuántas copias.
+* Tamaño de la etiqueta.
+* Información que acompañará al QR.
+
+---
+
+# 53. Diseño de etiquetas QR
+
+Crear un sistema de plantillas de etiquetas.
+
+Cada plantilla debe permitir incluir:
+
+* Logo de la empresa.
+* Nombre de la empresa.
+* Código interno del equipo.
+* Código QR.
+* Tipo de equipo.
+* Marca.
+* Modelo.
+* Número de serie opcional.
+* Fecha del relevamiento.
+* Número o código de inventario.
+
+Ejemplo conceptual:
+
+---
+
+|          [ LOGO ]             |
+|      NOMBRE EMPRESA           |
+|                                |
+|          [ QR CODE ]          |
+|                                |
+| Código: EQ-000245             |
+| PC - Dell OptiPlex            |
+---------------------------------
+
+La información visible debe ser configurable para evitar etiquetas demasiado grandes.
+
+---
+
+# 54. Sticker o etiqueta de control y garantía de revisión
+
+El sistema debe incorporar un segundo tipo de etiqueta:
+
+**Sticker de control técnico o garantía de revisión.**
+
+Esta etiqueta debe permitir dejar constancia física de que un equipo fue:
+
+* Revisado.
+* Relevado.
+* Inspeccionado.
+* Mantenido.
+* Reparado.
+* Verificado por la empresa.
+
+El nombre exacto de esta etiqueta debe ser configurable.
+
+Ejemplos:
+
+* Revisado por.
+* Equipo verificado.
+* Mantenimiento realizado.
+* Garantía de servicio.
+* Control técnico.
+* Inspeccionado por.
+
+---
+
+# 55. Información del sticker de revisión
+
+La etiqueta debe poder incluir:
+
+* Logo de la empresa que realizó el trabajo.
+* Nombre de la empresa.
+* Código o número de servicio.
+* Código del equipo.
+* Fecha del trabajo.
+* Próximo mantenimiento opcional.
+* Nombre o identificación del técnico opcional.
+* Código QR opcional.
+* Texto personalizado.
+
+Ejemplo:
+
+---
+
+```
+    [ LOGO EMPRESA ]
+
+    EQUIPO REVISADO
+```
+
+Empresa: Nombre Empresa
+Fecha: 24/08/2026
+
+Servicio: OS-000154
+Equipo: EQ-000245
+
+## [ QR opcional ]
+
+El diseño debe poder configurarse posteriormente.
+
+---
+
+# 56. Tipos de stickers
+
+El sistema debe permitir inicialmente generar los siguientes tipos:
+
+## Sticker de inventario
+
+Su objetivo es identificar permanentemente un equipo.
+
+Debe contener principalmente:
+
+* QR.
+* Código interno.
+* Logo opcional.
+* Nombre de empresa opcional.
+
+## Sticker de relevamiento
+
+Su objetivo es indicar que el equipo fue registrado o relevado.
+
+Debe contener:
+
+* Empresa que realizó el relevamiento.
+* Fecha.
+* Código del equipo.
+* QR.
+
+## Sticker de revisión o mantenimiento
+
+Debe indicar que el equipo fue revisado.
+
+Debe contener:
+
+* Empresa.
+* Fecha.
+* Servicio realizado.
+* Técnico opcional.
+* Próximo control opcional.
+* QR opcional.
+
+## Sticker de garantía de servicio
+
+Debe permitir identificar una reparación o trabajo realizado.
+
+Campos:
+
+* Empresa.
+* Fecha del servicio.
+* Período de garantía.
+* Fecha de vencimiento de garantía.
+* Código del servicio.
+* Código QR.
+
+---
+
+# 57. Gestión de garantía
+
+Cuando un servicio o reparación tenga garantía, el sistema debe permitir registrar:
+
+* Servicio asociado.
+* Equipo.
+* Cliente.
+* Fecha de inicio.
+* Duración de la garantía.
+* Fecha de vencimiento.
+* Estado.
+
+Estados:
+
+* Vigente.
+* Próxima a vencer.
+* Vencida.
+* Anulada.
+
+El sistema debe poder generar automáticamente un sticker de garantía.
+
+La fecha de vencimiento debe calcularse automáticamente según:
+
+Fecha de finalización del servicio + período de garantía.
+
+El período debe poder expresarse en:
+
+* Días.
+* Meses.
+* Años.
+
+---
+
+# 58. Código QR asociado al sticker de garantía
+
+El sticker de garantía puede contener un QR.
+
+Al escanearlo, según los permisos y configuración, debe mostrar:
+
+* Empresa que realizó el trabajo.
+* Código del servicio.
+* Equipo asociado.
+* Fecha del servicio.
+* Estado de la garantía.
+* Fecha de vencimiento.
+
+La información pública debe ser limitada.
+
+No exponer:
+
+* Contraseñas.
+* Información personal.
+* DNI.
+* Datos privados del cliente.
+* Información técnica sensible.
+
+---
+
+# 59. Configuración de la empresa prestadora del servicio
+
+Agregar un apartado dentro de:
+
+**Configuración → Empresa / Identidad institucional**
+
+Este apartado permitirá cargar los datos de la empresa que utiliza el sistema o realiza el relevamiento.
+
+Debe permitir registrar:
+
+* Nombre comercial.
+* Razón social opcional.
+* Logo.
+* CUIT opcional.
+* Dirección.
+* Ciudad.
+* Provincia.
+* País.
+* Teléfono.
+* WhatsApp.
+* Email.
+* Sitio web opcional.
+* Texto institucional.
+* Texto para etiquetas.
+* Texto de garantía.
+* Datos de contacto para códigos QR públicos.
+
+Debe existir una vista previa del logo y de cómo aparecerá en:
+
+* Reportes.
+* Presupuestos.
+* Comprobantes.
+* Etiquetas QR.
+* Stickers.
+* Certificados.
+* Comprobantes de ingreso a laboratorio.
+
+---
+
+# 60. Soporte para múltiples empresas
+
+Aunque inicialmente el sistema puede utilizar una única empresa prestadora, la arquitectura debe quedar preparada para soportar múltiples empresas en el futuro.
+
+Ejemplo:
+
+Empresa A realiza un relevamiento.
+
+Empresa B utiliza el mismo sistema para gestionar otro grupo de clientes.
+
+Por este motivo, evitar que el nombre y logo de la empresa estén hardcodeados.
+
+Diseñar una entidad configurable, por ejemplo:
+
+organizations o service_companies.
+
+Inicialmente puede existir una empresa principal configurada.
+
+Posteriormente el sistema debe poder permitir:
+
+* Varias empresas.
+* Logos diferentes.
+* Plantillas de documentos diferentes.
+* Numeraciones independientes.
+* Etiquetas diferentes.
+
+---
+
+# 61. Branding en documentos
+
+La identidad de la empresa debe poder utilizarse automáticamente en:
+
+* Reportes.
+* Presupuestos.
+* Comprobantes.
+* Órdenes de servicio.
+* Ingresos a laboratorio.
+* Etiquetas QR.
+* Stickers de mantenimiento.
+* Stickers de garantía.
+* Certificados de relevamiento.
+
+El sistema debe permitir activar o desactivar la inclusión del logo en cada tipo de documento.
+
+---
+
+# 62. Certificado de relevamiento
+
+Agregar la posibilidad de generar un documento denominado:
+
+**Certificado o Informe de Relevamiento**
+
+Debe poder generarse para:
+
+* Un equipo.
+* Un conjunto de equipos.
+* Un cliente.
+* Una empresa completa.
+* Un relevamiento específico.
+
+Debe incluir:
+
+* Logo.
+* Empresa que realizó el trabajo.
+* Fecha.
+* Técnico o responsable.
+* Cliente o empresa relevada.
+* Resumen de equipos.
+* Estado general.
+* Cantidad de equipos activos.
+* Cantidad de equipos con problemas.
+* Cantidad de equipos dados de baja.
+* Observaciones.
+* Firma o espacio para firma opcional.
+
+Debe poder exportarse a PDF.
+
+---
+
+# 63. Flujo optimizado para relevamiento mediante QR
+
+Implementar el siguiente flujo:
+
+1. El administrador registra o importa los equipos.
+2. El sistema genera códigos únicos.
+3. Se imprimen las etiquetas QR.
+4. Las etiquetas se colocan físicamente en los equipos.
+5. El técnico visita el lugar.
+6. Escanea el QR.
+7. El sistema identifica automáticamente el equipo.
+8. El técnico verifica los datos.
+9. Actualiza el estado.
+10. Agrega observaciones.
+11. Puede tomar fotografías.
+12. Guarda el relevamiento.
+13. Opcionalmente imprime o genera un sticker indicando que el equipo fue revisado.
+14. El sistema registra:
+
+* Fecha.
+* Hora.
+* Usuario.
+* Técnico.
+* Ubicación.
+* Cambios realizados.
+
+Este flujo debe estar optimizado para celulares y tablets.
+
+---
+
+# 64. Relevamiento rápido
+
+Agregar una interfaz especial denominada:
+
+**Modo Relevamiento Rápido**
+
+Debe minimizar los pasos necesarios.
+
+Flujo:
+
+Escanear QR
+→ visualizar equipo
+→ seleccionar estado
+→ agregar observación opcional
+→ tomar fotografía opcional
+→ guardar
+→ volver automáticamente al escáner.
+
+El objetivo es poder relevar grandes cantidades de equipos rápidamente.
+
+---
+
+# 65. Historial de etiquetas y relevamientos
+
+Cada equipo debe mantener historial de:
+
+* QR generado.
+* Fecha de generación.
+* Etiquetas impresas.
+* Relevamientos realizados.
+* Stickers de revisión generados.
+* Servicios asociados.
+* Garantías asociadas.
+
+Registrar:
+
+* Usuario.
+* Fecha.
+* Acción.
+* Equipo.
+
+No es necesario guardar cuántas veces una impresora imprimió físicamente una etiqueta, pero sí registrar cada solicitud de generación realizada desde el sistema.
+
+---
+
+# 66. Requisitos técnicos para QR y generación de etiquetas
+
+Utilizar bibliotecas estables y livianas.
+
+La generación de QR debe realizarse preferentemente en el backend o mediante una biblioteca confiable compatible con Laravel.
+
+Los códigos QR deben poder exportarse como:
+
+* SVG.
+* PNG.
+* PDF.
+
+Para etiquetas y documentos PDF utilizar una solución eficiente y compatible con el entorno Laravel.
+
+Evitar depender de servicios externos para generar QR.
+
+El sistema debe funcionar incluso sin conexión a servicios de terceros.
+
+---
+
+# 67. Optimización para impresión
+
+Las etiquetas deben generarse en formatos configurables.
+
+Incluir:
+
+* A4 con múltiples etiquetas.
+* Etiqueta individual.
+* Tamaño personalizado.
+* Preparación para impresoras térmicas en futuras versiones.
+
+No depender inicialmente de un modelo específico de impresora.
+
+La arquitectura debe permitir agregar posteriormente perfiles para:
+
+* Zebra.
+* Brother.
+* Dymo.
+* Impresoras térmicas genéricas.
+
+---
+
+# 68. Requisito final de integración
+
+Todos los módulos relacionados deben integrarse.
+
+Un equipo debe poder tener:
+
+* Código interno.
+* QR.
+* Cliente propietario.
+* Empresa propietaria.
+* Historial de relevamientos.
+* Historial de servicios.
+* Historial de mantenimiento.
+* Ingresos a laboratorio.
+* Presupuestos.
+* Reparaciones.
+* Garantías.
+* Stickers generados.
+
+Desde la ficha del equipo debe existir una sección:
+
+**Historial completo**
+
+Donde se pueda consultar cronológicamente toda la vida del equipo dentro del sistema.
+
+El objetivo final es que cada equipo tenga una identidad digital única y que, mediante su código QR, pueda ser identificado rápidamente durante inventarios, relevamientos, mantenimientos, reparaciones y controles técnicos.
+
+# 69. Gestión integral de cuentas, pagos y morosidad
+
+El módulo financiero de afiliaciones no debe limitarse únicamente a marcar una cuota como:
+
+* Pagada.
+* Pendiente.
+* Vencida.
+
+Debe implementar un sistema básico pero sólido de **cuenta corriente por cliente o afiliado**.
+
+El estado financiero del cliente debe calcularse teniendo en cuenta:
+
+* Cuotas generadas.
+* Pagos.
+* Pagos parciales.
+* Pagos adelantados.
+* Créditos a favor.
+* Reintegros.
+* Notas de crédito.
+* Descuentos.
+* Bonificaciones.
+* Ajustes manuales autorizados.
+* Diferentes modalidades de pago.
+
+El objetivo es evitar que un cliente sea marcado incorrectamente como moroso cuando, por ejemplo, tiene saldo a favor, realizó un pago anticipado o existe un reintegro pendiente.
+
+---
+
+# 70. Cuenta corriente del cliente
+
+Cada cliente debe contar con una sección denominada:
+
+**Cuenta corriente**
+
+Debe mostrar cronológicamente todos los movimientos financieros.
+
+Ejemplo:
+
+| Fecha      | Tipo  | Concepto           |  Débito | Crédito |   Saldo |
+| ---------- | ----- | ------------------ | ------: | ------: | ------: |
+| 01/08/2026 | Cuota | Plan Simple Agosto | $20.000 |       - | $20.000 |
+| 05/08/2026 | Pago  | Transferencia      |       - | $10.000 | $10.000 |
+| 10/08/2026 | Pago  | Efectivo           |       - | $10.000 |      $0 |
+
+También debe contemplar:
+
+* Reintegros.
+* Créditos.
+* Ajustes.
+* Descuentos.
+* Bonificaciones.
+
+El saldo debe calcularse automáticamente.
+
+---
+
+# 71. Modalidades y medios de pago
+
+El sistema debe permitir configurar diferentes modalidades o medios de pago.
+
+Inicialmente:
+
+* Efectivo.
+* Transferencia bancaria.
+* Depósito.
+* Tarjeta de crédito.
+* Tarjeta de débito.
+* Débito automático.
+* Mercado Pago.
+* Billetera virtual.
+* Cheque.
+* Otro.
+
+Estos métodos no deben estar programados de forma rígida.
+
+El administrador debe poder:
+
+* Crear métodos.
+* Editar métodos.
+* Activarlos.
+* Desactivarlos.
+* Definir información adicional requerida.
+
+Por ejemplo:
+
+Para una transferencia:
+
+* Banco.
+* Número de operación.
+* Fecha.
+
+Para Mercado Pago:
+
+* ID de operación.
+* Referencia.
+
+Para tarjeta:
+
+* Número de comprobante.
+* Cantidad de cuotas, si corresponde.
+
+---
+
+# 72. Modalidades de cobro de afiliaciones
+
+Cada afiliación debe poder tener una modalidad de cobro.
+
+Ejemplos:
+
+* Mensual anticipado.
+* Mensual vencido.
+* Trimestral.
+* Semestral.
+* Anual.
+* Personalizado.
+
+El administrador debe poder configurar:
+
+* Frecuencia.
+* Fecha de vencimiento.
+* Período facturado.
+* Monto.
+* Descuento por pago anticipado.
+* Recargo por atraso.
+
+Ejemplo:
+
+Plan mensual:
+
+Período: Agosto 2026.
+
+Vencimiento: 10/08/2026.
+
+Si el cliente paga antes del vencimiento puede recibir un descuento.
+
+Si paga después puede aplicarse un recargo configurable.
+
+---
+
+# 73. Pagos parciales
+
+Una cuota o cargo debe poder recibir uno o varios pagos.
+
+Ejemplo:
+
+Cuota:
+
+$20.000.
+
+El cliente paga:
+
+$8.000 el día 5.
+
+Luego:
+
+$12.000 el día 15.
+
+La cuota debe mostrar:
+
+* Monto total: $20.000.
+* Pagado: $20.000.
+* Saldo: $0.
+* Estado: Pagada.
+
+Si solamente pagó:
+
+$8.000.
+
+El sistema debe mostrar:
+
+* Monto total: $20.000.
+* Pagado: $8.000.
+* Saldo pendiente: $12.000.
+* Estado: Parcialmente pagada.
+
+---
+
+# 74. Pagos adelantados y saldo a favor
+
+El sistema debe permitir que un cliente realice pagos por adelantado.
+
+Ejemplo:
+
+Cuota mensual:
+
+$20.000.
+
+El cliente paga:
+
+$60.000.
+
+El sistema debe permitir:
+
+Opción A:
+
+Aplicar automáticamente el pago a:
+
+* Mes actual.
+* Mes siguiente.
+* Mes siguiente.
+
+Opción B:
+
+Registrar el excedente como:
+
+**Saldo a favor.**
+
+El saldo a favor debe poder utilizarse posteriormente para cancelar futuras cuotas.
+
+La aplicación automática de saldos debe ser configurable.
+
+---
+
+# 75. Créditos a favor
+
+Un cliente puede tener saldo a favor por diferentes motivos:
+
+* Pago duplicado.
+* Pago superior al monto.
+* Cancelación de un servicio.
+* Reintegro no utilizado.
+* Nota de crédito.
+* Bonificación.
+* Ajuste administrativo.
+
+El sistema debe registrar el origen del crédito.
+
+El crédito debe poder:
+
+* Aplicarse automáticamente.
+* Aplicarse manualmente.
+* Mantenerse disponible.
+* Ser reintegrado al cliente.
+
+No eliminar movimientos financieros históricos.
+
+---
+
+# 76. Reintegros
+
+Implementar un sistema de reintegros.
+
+Un reintegro puede originarse por:
+
+* Pago duplicado.
+* Cobro incorrecto.
+* Cancelación de servicio.
+* Saldo a favor.
+* Error administrativo.
+* Otro motivo configurable.
+
+El reintegro debe registrar:
+
+* Cliente.
+* Fecha.
+* Monto.
+* Motivo.
+* Usuario responsable.
+* Medio utilizado.
+* Referencia o comprobante.
+* Observaciones.
+
+Estados:
+
+* Pendiente.
+* Aprobado.
+* Realizado.
+* Rechazado.
+* Cancelado.
+
+Un reintegro realizado debe afectar correctamente la cuenta corriente.
+
+---
+
+# 77. Notas de crédito y ajustes
+
+El sistema debe permitir crear movimientos financieros de tipo:
+
+* Nota de crédito.
+* Nota de débito.
+* Bonificación.
+* Descuento.
+* Ajuste.
+
+Cada movimiento debe requerir:
+
+* Cliente.
+* Motivo.
+* Monto.
+* Fecha.
+* Usuario responsable.
+
+Las modificaciones financieras importantes deben requerir permisos específicos.
+
+Ejemplo:
+
+financial.adjustments.create
+
+financial.refunds.approve
+
+financial.refunds.execute
+
+---
+
+# 78. Cálculo de morosidad
+
+El estado **Moroso** no debe calcularse simplemente verificando si existe una cuota vencida.
+
+El cálculo debe tener en cuenta:
+
+1. Cuotas vencidas.
+2. Saldo pendiente real.
+3. Pagos parciales.
+4. Créditos disponibles.
+5. Pagos adelantados aplicables.
+6. Notas de crédito.
+7. Descuentos autorizados.
+8. Período de gracia.
+9. Reintegros pendientes que correspondan.
+10. Ajustes financieros aprobados.
+
+El sistema debe calcular primero la deuda real del cliente.
+
+Solamente después debe determinar si corresponde marcarlo como moroso.
+
+---
+
+# 79. Regla configurable de morosidad
+
+Desde configuración debe existir un apartado:
+
+**Reglas de morosidad**
+
+Configurar:
+
+* Cantidad máxima de cuotas vencidas.
+* Cantidad máxima de días de atraso.
+* Período de gracia.
+* Monto mínimo de deuda para considerar moroso.
+* Si una cuota parcialmente pagada genera morosidad.
+* Si el saldo a favor se aplica automáticamente.
+* Si se suspenden automáticamente los beneficios.
+* Si el estado moroso requiere aprobación manual.
+
+Ejemplo:
+
+Configuración:
+
+* Período de gracia: 5 días.
+* Máximo de cuotas vencidas: 3.
+* Deuda mínima: $1.000.
+
+Un cliente con una deuda menor a $1.000 podría no ser considerado moroso automáticamente.
+
+---
+
+# 80. Estados financieros separados
+
+Separar claramente:
+
+## Estado de afiliación
+
+* Activa.
+* Suspendida.
+* Cancelada.
+* Finalizada.
+
+## Estado financiero
+
+* Al día.
+* Pendiente.
+* Parcial.
+* Vencido.
+* Moroso.
+* Saldo a favor.
+
+Esto evita mezclar el estado contractual con la situación económica.
+
+Ejemplo:
+
+Un cliente puede tener:
+
+Afiliación: Activa.
+
+Estado financiero: Moroso.
+
+Otro ejemplo:
+
+Afiliación: Suspendida.
+
+Estado financiero: Al día.
+
+---
+
+# 81. Historial de cambios de estado
+
+Registrar automáticamente los cambios financieros.
+
+Ejemplo:
+
+24/08/2026 09:00
+
+Estado:
+
+Al día → Pendiente.
+
+Razón:
+
+Generación de cuota mensual.
+
+---
+
+30/08/2026 15:30
+
+Estado:
+
+Pendiente → Moroso.
+
+Razón:
+
+Se superó el período de gracia configurado.
+
+---
+
+El historial debe registrar:
+
+* Fecha.
+* Estado anterior.
+* Estado nuevo.
+* Motivo.
+* Usuario, si fue manual.
+* Proceso automático, si fue generado por el sistema.
+
+---
+
+# 82. Suspensión automática por morosidad
+
+El administrador debe poder configurar qué sucede cuando un cliente se convierte en moroso.
+
+Opciones:
+
+* No realizar ninguna acción automática.
+* Mostrar advertencia.
+* Notificar al administrador.
+* Suspender beneficios de afiliación.
+* Suspender generación de nuevos servicios cubiertos.
+* Cambiar afiliación a Suspendida.
+* Requerir aprobación manual.
+
+Estas reglas deben ser configurables.
+
+El sistema nunca debe eliminar automáticamente:
+
+* Cliente.
+* Equipos.
+* Historial.
+* Servicios.
+* Pagos.
+
+---
+
+# 83. Aplicación de pagos
+
+Al registrar un pago, el usuario debe poder elegir cómo aplicarlo.
+
+Opciones:
+
+* Aplicación automática a las deudas más antiguas.
+* Seleccionar manualmente las cuotas.
+* Dejar como saldo a favor.
+* Distribuir entre varias cuotas.
+
+Ejemplo:
+
+Cliente debe:
+
+Junio: $20.000.
+
+Julio: $20.000.
+
+Agosto: $20.000.
+
+Realiza un pago de:
+
+$40.000.
+
+El usuario puede:
+
+* Cancelar junio y julio.
+* Aplicar parcialmente a las tres.
+* Seleccionar manualmente los períodos.
+* Registrar temporalmente el monto como crédito.
+
+---
+
+# 84. Comprobantes de pago
+
+Cada pago debe generar un comprobante.
+
+Debe incluir:
+
+* Empresa.
+* Logo.
+* Cliente.
+* Fecha.
+* Número de comprobante.
+* Monto.
+* Método de pago.
+* Conceptos o cuotas aplicadas.
+* Saldo restante.
+* Usuario que registró el pago.
+
+Debe poder:
+
+* Visualizarse.
+* Imprimirse.
+* Exportarse a PDF.
+
+---
+
+# 85. Auditoría financiera
+
+Los movimientos financieros no deben eliminarse físicamente.
+
+Si un pago fue registrado incorrectamente:
+
+No eliminar directamente.
+
+Debe realizarse una operación de:
+
+* Anulación.
+* Reversión.
+* Ajuste.
+
+Mantener siempre:
+
+* Movimiento original.
+* Usuario que realizó la operación.
+* Fecha.
+* Motivo de anulación.
+* Movimiento correctivo relacionado.
+
+Esto es fundamental para mantener la integridad de la cuenta corriente.
+
+---
+
+# 86. Automatización mediante Laravel Scheduler
+
+Las tareas automáticas deben ejecutarse mediante Laravel Scheduler y cron.
+
+Procesos posibles:
+
+* Generación de cuotas.
+* Verificación de vencimientos.
+* Cálculo de morosidad.
+* Aplicación automática de créditos configurados.
+* Notificaciones de vencimiento.
+* Notificaciones de morosidad.
+* Suspensiones automáticas, si están habilitadas.
+
+No implementar procesos permanentes innecesarios.
+
+El sistema debe mantener bajo consumo de recursos.
+
+Ejemplo de ejecución:
+
+Un único cron del servidor ejecutando Laravel Scheduler cada minuto.
+
+Los procesos deben ser idempotentes para evitar generar cuotas duplicadas.
+
+---
+
+# 87. Dashboard financiero
+
+Agregar indicadores:
+
+* Total facturado.
+* Total cobrado.
+* Deuda pendiente.
+* Clientes morosos.
+* Clientes con saldo a favor.
+* Pagos del período.
+* Reintegros pendientes.
+* Cuotas próximas a vencer.
+
+Permitir filtrar por:
+
+* Día.
+* Semana.
+* Mes.
+* Año.
+* Rango personalizado.
+
+---
+
+# 88. Regla crítica de integridad financiera
+
+La información financiera debe funcionar como un sistema basado en movimientos.
+
+Evitar guardar únicamente un campo como:
+
+cliente.estado = "moroso"
+
+como fuente única de verdad.
+
+El estado financiero debe poder recalcularse a partir de:
+
+* Cargos.
+* Pagos.
+* Créditos.
+* Débitos.
+* Reintegros.
+* Ajustes.
+
+El estado actual puede almacenarse como dato calculado o caché para mejorar el rendimiento, pero debe poder reconstruirse correctamente a partir del historial financiero.
+
+---
+
+# 89. Modelo recomendado
+
+Considerar una arquitectura financiera basada en:
+
+**Cuenta corriente**
+
+Movimientos:
+
+* Charge / Cargo.
+* Payment / Pago.
+* Credit / Crédito.
+* Debit / Débito.
+* Refund / Reintegro.
+* Adjustment / Ajuste.
+
+Cada movimiento debe tener:
+
+* Identificador único.
+* Cliente.
+* Fecha.
+* Tipo.
+* Monto.
+* Estado.
+* Referencia.
+* Usuario responsable.
+* Relación con otros movimientos.
+* Observaciones.
+
+Los pagos deben poder aplicarse total o parcialmente contra uno o varios cargos.
+
+Para esto, diseñar una entidad intermedia, por ejemplo:
+
+payment_allocations
+
+Que permita relacionar:
+
+Pago → Cargo.
+
+Con:
+
+Monto aplicado.
+
+Esto permitirá soportar correctamente:
+
+* Pagos parciales.
+* Un pago para varias cuotas.
+* Varios pagos para una cuota.
+* Créditos aplicados.
+* Pagos adelantados.
+
+---
+
+# 90. Resultado esperado
+
+El módulo financiero debe permitir conocer en cualquier momento:
+
+* Cuánto debe realmente un cliente.
+* Qué cuotas están pendientes.
+* Qué pagos realizó.
+* Qué pagos fueron parciales.
+* Si tiene saldo a favor.
+* Si existen reintegros.
+* Qué créditos tiene disponibles.
+* Desde cuándo existe una deuda.
+* Si realmente corresponde marcarlo como moroso.
+* Qué servicios o beneficios están afectados por su situación financiera.
+
+La determinación de morosidad debe ser automática, configurable, auditable y basada en la situación financiera real del cliente.
+
+
+# 91. Módulo de casos e intervenciones técnicas
+
+El sistema debe contar con un mecanismo de seguimiento técnico basado en **Casos** o **Intervenciones**.
+
+El objetivo es que cada equipo tenga un historial técnico completo durante toda su vida dentro del sistema.
+
+Un caso puede originarse a partir de:
+
+* Una solicitud de servicio.
+* Un servicio técnico.
+* Una visita a domicilio.
+* Un soporte remoto.
+* Un ingreso a laboratorio.
+* Un mantenimiento preventivo.
+* Un relevamiento.
+* Una reparación.
+* Una actualización.
+* Un problema detectado durante una inspección.
+
+Cada caso debe estar asociado como mínimo a:
+
+* Cliente o empresa propietaria.
+* Uno o varios equipos cuando corresponda.
+* Servicio de origen opcional.
+* Especialista responsable.
+* Fecha de inicio.
+* Estado.
+* Descripción inicial.
+
+---
+
+# 92. Concepto de caso
+
+Un **Caso** representa un evento o situación técnica relacionada con un equipo.
+
+Ejemplos:
+
+### Caso 1
+
+**Problema:** Equipo lento.
+
+Acciones realizadas:
+
+* Diagnóstico.
+* Limpieza de archivos temporales.
+* Actualización del sistema operativo.
+* Eliminación de programas innecesarios.
+* Optimización general.
+
+Resultado:
+
+Equipo funcionando correctamente.
+
+---
+
+### Caso 2
+
+**Problema:** Notebook no enciende.
+
+Acciones realizadas:
+
+* Diagnóstico inicial.
+* Ingreso a laboratorio.
+* Prueba de cargador.
+* Revisión de batería.
+* Reemplazo de componente.
+
+Resultado:
+
+Equipo reparado.
+
+---
+
+Un caso puede tener múltiples acciones o intervenciones antes de ser cerrado.
+
+---
+
+# 93. Estados del caso
+
+Los casos deben poder tener estados configurables.
+
+Estados iniciales:
+
+* Abierto.
+* En análisis.
+* En proceso.
+* Esperando cliente.
+* Esperando repuesto.
+* Pausado.
+* Resuelto.
+* Cerrado.
+* Cancelado.
+
+Cada cambio de estado debe quedar registrado en el historial.
+
+---
+
+# 94. Relación entre casos y servicios
+
+Un servicio no debe perder su identidad ni su información original.
+
+El Caso debe funcionar como una capa de seguimiento.
+
+Relación recomendada:
+
+Cliente
+→ Equipo
+→ Caso
+→ Servicios e intervenciones relacionadas
+
+Un mismo caso puede contener:
+
+* Una visita inicial.
+* Un soporte remoto.
+* Un ingreso posterior a laboratorio.
+* Una segunda visita.
+* Una reparación.
+
+Por ejemplo:
+
+Caso:
+
+**PC de oficina no funciona correctamente**
+
+Dentro del caso:
+
+### Servicio 1
+
+Fecha: 10/08/2026
+
+Modalidad: Remoto.
+
+Trabajo:
+
+* Diagnóstico inicial.
+* Se detecta problema en disco.
+
+Estado:
+
+Pendiente.
+
+---
+
+### Servicio 2
+
+Fecha: 12/08/2026
+
+Modalidad: Laboratorio.
+
+Trabajo:
+
+* Reemplazo de disco.
+* Instalación del sistema operativo.
+* Configuración.
+
+Estado:
+
+Finalizado.
+
+---
+
+El caso completo puede finalizar posteriormente como:
+
+**Resuelto.**
+
+---
+
+# 95. Historial técnico consolidado del equipo
+
+Cada ficha de equipo debe incluir una pestaña denominada:
+
+# Historial técnico
+
+Esta sección debe mostrar automáticamente una línea de tiempo consolidada.
+
+No debe mostrar únicamente los registros completos de cada servicio.
+
+Debe generar una vista resumida y fácil de entender.
+
+Ejemplo:
+
+---
+
+### 24/08/2026 — Mantenimiento preventivo
+
+**Resumen:**
+
+* Limpieza general del sistema.
+* Actualización del sistema operativo.
+* Actualización de software.
+* Verificación del estado del disco.
+
+Estado final:
+
+Operativo.
+
+Responsable:
+
+Técnico Juan Pérez.
+
+Caso:
+
+CAS-000245.
+
+---
+
+### 10/06/2026 — Reparación
+
+**Resumen:**
+
+* Equipo ingresó por falla de encendido.
+* Se detectó problema en la fuente.
+* Fuente reemplazada.
+* Pruebas realizadas correctamente.
+
+Estado final:
+
+Operativo.
+
+Caso:
+
+CAS-000198.
+
+---
+
+### 15/02/2026 — Relevamiento
+
+**Resumen:**
+
+* Equipo registrado.
+* Sistema operativo identificado.
+* Estado general: Bueno.
+
+---
+
+Esta información debe generarse a partir de los diferentes servicios, intervenciones y casos asociados al equipo.
+
+---
+
+# 96. Resumen técnico de cada intervención
+
+Cada servicio o intervención que afecte a un equipo debe tener un campo específico:
+
+**Resumen para historial del equipo**
+
+Este campo debe contener una descripción breve y clara del trabajo realizado.
+
+Ejemplo:
+
+Descripción completa del servicio:
+
+"Se realizó conexión remota al equipo del cliente debido a problemas de lentitud. Se verificó el estado del sistema operativo, se eliminaron archivos temporales, se desinstalaron aplicaciones innecesarias, se realizaron actualizaciones pendientes y se verificó el funcionamiento general."
+
+Resumen para historial:
+
+"Optimización general y actualización del sistema operativo."
+
+El resumen debe poder ser:
+
+* Escrito manualmente.
+* Generado automáticamente a partir de la descripción, pero siempre editable por el técnico.
+* Seleccionado mediante acciones predefinidas.
+
+El sistema no debe depender exclusivamente de inteligencia artificial para generar estos resúmenes.
+
+---
+
+# 97. Acciones técnicas estandarizadas
+
+Para facilitar la generación de historiales consistentes, implementar un catálogo de acciones técnicas.
+
+Ejemplos:
+
+## Software
+
+* Actualización del sistema operativo.
+* Instalación de sistema operativo.
+* Actualización de programas.
+* Eliminación de malware.
+* Configuración de software.
+* Instalación de drivers.
+* Copia de seguridad.
+* Restauración de datos.
+* Optimización del sistema.
+
+## Hardware
+
+* Limpieza interna.
+* Cambio de disco.
+* Cambio de memoria RAM.
+* Cambio de fuente.
+* Cambio de batería.
+* Cambio de pantalla.
+* Reparación de hardware.
+
+## Mantenimiento
+
+* Mantenimiento preventivo.
+* Limpieza general.
+* Revisión de componentes.
+* Control de temperatura.
+* Pruebas de funcionamiento.
+
+## Red
+
+* Configuración de red.
+* Configuración WiFi.
+* Cambio de router.
+* Configuración de impresora en red.
+
+## Relevamiento
+
+* Equipo inventariado.
+* Estado actualizado.
+* Sistema operativo identificado.
+* Equipo dado de baja.
+
+El técnico debe poder seleccionar una o varias acciones realizadas.
+
+También debe poder agregar acciones personalizadas.
+
+---
+
+# 98. Generación automática del resumen
+
+Cuando un servicio sea finalizado, el sistema debe generar un registro para el historial del equipo.
+
+El resumen puede construirse utilizando:
+
+1. Tipo de servicio.
+2. Acciones técnicas seleccionadas.
+3. Diagnóstico.
+4. Trabajo realizado.
+5. Estado final.
+
+Ejemplo:
+
+Acciones seleccionadas:
+
+* Actualización del sistema operativo.
+* Instalación de drivers.
+* Optimización.
+
+El sistema puede generar automáticamente:
+
+**"Actualización del sistema operativo, instalación de drivers y optimización general."**
+
+El técnico debe poder editar este resumen antes de cerrar el servicio.
+
+---
+
+# 99. Línea de tiempo unificada
+
+La ficha del equipo debe mostrar una línea de tiempo unificada con todos los eventos relevantes.
+
+Incluir:
+
+* Alta del equipo.
+* Relevamientos.
+* Cambios de estado.
+* Servicios.
+* Casos.
+* Intervenciones.
+* Mantenimientos.
+* Reparaciones.
+* Ingresos a laboratorio.
+* Egresos de laboratorio.
+* Cambios importantes de hardware.
+* Cambios de sistema operativo.
+* Instalaciones relevantes.
+* Presupuestos aprobados.
+* Garantías.
+* Baja del equipo.
+
+Cada evento debe tener:
+
+* Fecha.
+* Tipo de evento.
+* Resumen.
+* Responsable.
+* Estado resultante.
+* Enlace al registro completo.
+
+---
+
+# 100. Estado histórico del equipo
+
+El sistema debe permitir conocer cómo cambió el equipo a lo largo del tiempo.
+
+Ejemplo:
+
+### 10/01/2026
+
+Estado:
+
+Bueno.
+
+Sistema operativo:
+
+Windows 10.
+
+---
+
+### 20/04/2026
+
+Cambio:
+
+Actualización de sistema operativo.
+
+Nuevo estado:
+
+Windows 11.
+
+---
+
+### 15/06/2026
+
+Cambio:
+
+Reemplazo de disco HDD por SSD.
+
+---
+
+### 10/08/2026
+
+Estado:
+
+Operativo.
+
+Mantenimiento realizado.
+
+---
+
+El sistema debe registrar los cambios importantes de la ficha técnica del equipo.
+
+No es necesario generar un evento por cada modificación menor.
+
+Se deben priorizar cambios relevantes.
+
+---
+
+# 101. Snapshot o registro histórico de datos técnicos
+
+Cuando se realice una intervención importante, el sistema debe permitir guardar una captura histórica de determinados datos técnicos.
+
+Ejemplos:
+
+* Sistema operativo.
+* Versión.
+* Procesador.
+* RAM.
+* Disco.
+* Estado general.
+* Ubicación.
+
+Esto permitirá responder preguntas como:
+
+* ¿Qué sistema operativo tenía antes?
+* ¿Cuándo se cambió el disco?
+* ¿Cuándo se agregó memoria RAM?
+* ¿Cuál era el estado del equipo en el último relevamiento?
+
+Los snapshots deben utilizarse solamente para cambios o relevamientos importantes, evitando almacenar información duplicada innecesariamente.
+
+---
+
+# 102. Vista resumida y vista detallada
+
+El historial del equipo debe tener dos modos.
+
+## Vista resumida
+
+Mostrar solamente:
+
+* Fecha.
+* Tipo de evento.
+* Resumen.
+* Resultado.
+* Responsable.
+
+Ejemplo:
+
+**24/08/2026 — Soporte remoto**
+
+Actualización del sistema operativo y optimización general.
+
+Resultado: Operativo.
+
+---
+
+## Vista detallada
+
+Al hacer clic sobre el evento:
+
+Mostrar:
+
+* Caso.
+* Servicio relacionado.
+* Diagnóstico completo.
+* Trabajo realizado.
+* Acciones técnicas.
+* Fotografías.
+* Repuestos.
+* Técnico.
+* Fechas.
+* Historial completo.
+
+Esto permite mantener la ficha del equipo limpia y fácil de consultar sin perder información.
+
+---
+
+# 103. Filtros del historial técnico
+
+El usuario debe poder filtrar por:
+
+* Fecha.
+* Tipo de evento.
+* Técnico.
+* Caso.
+* Estado.
+* Servicio.
+* Laboratorio.
+* Mantenimiento.
+* Relevamiento.
+* Reparación.
+
+También incluir una búsqueda por texto.
+
+Ejemplo:
+
+Buscar:
+
+"Windows"
+
+El sistema debe mostrar eventos relacionados con:
+
+* Instalación de Windows.
+* Actualización de Windows.
+* Problemas del sistema operativo.
+
+---
+
+# 104. Casos recurrentes
+
+El sistema debe permitir identificar problemas repetitivos.
+
+Ejemplo:
+
+Un equipo tuvo:
+
+* 5 reparaciones.
+* 3 problemas de disco.
+* 2 reinstalaciones del sistema operativo.
+
+El sistema debe poder mostrar estadísticas o advertencias:
+
+**Este equipo presenta 3 intervenciones relacionadas con almacenamiento durante los últimos 12 meses.**
+
+Inicialmente esta funcionalidad puede ser simple y basada en:
+
+* Tipo de problema.
+* Categorías.
+* Acciones realizadas.
+
+La arquitectura debe permitir implementar análisis más avanzados posteriormente.
+
+---
+
+# 105. Estado actual resumido del equipo
+
+Dentro de la ficha del equipo debe existir una sección:
+
+## Estado actual
+
+Mostrar:
+
+* Estado operativo actual.
+* Última intervención.
+* Último mantenimiento.
+* Último relevamiento.
+* Próximo mantenimiento.
+* Caso abierto actual, si existe.
+* Garantía vigente, si existe.
+
+Ejemplo:
+
+**Estado:** Operativo.
+
+**Última intervención:** 24/08/2026.
+
+**Resumen:** Actualización del sistema operativo y optimización general.
+
+**Próximo mantenimiento:** 24/02/2027.
+
+---
+
+# 106. Regla de integridad del historial
+
+El historial técnico debe generarse a partir de registros reales del sistema.
+
+No debe permitirse modificar libremente un evento histórico generado por un servicio ya cerrado sin mantener auditoría.
+
+Si un resumen necesita corregirse:
+
+* Registrar quién realizó el cambio.
+* Conservar el historial.
+* Mantener la referencia al servicio o caso original.
+
+Los registros completos deben permanecer intactos.
+
+---
+
+# 107. Modelo de datos recomendado
+
+Analizar la posibilidad de utilizar entidades similares a:
+
+* cases
+* case_equipment
+* case_events
+* services
+* service_equipment
+* service_actions
+* equipment_history
+* equipment_snapshots
+
+El modelo final puede modificarse si existe una estructura más eficiente.
+
+La arquitectura debe garantizar que:
+
+Un cliente puede tener muchos equipos.
+
+Un equipo puede tener muchos casos.
+
+Un caso puede tener uno o varios servicios.
+
+Un servicio puede afectar uno o varios equipos.
+
+Cada servicio puede generar uno o varios eventos en el historial de los equipos afectados.
+
+---
+
+# 108. Objetivo final
+
+Cada equipo debe tener una especie de **historia clínica técnica**.
+
+Al abrir un equipo, un usuario autorizado debe poder comprender rápidamente:
+
+* Qué problemas tuvo.
+* Cuándo ocurrieron.
+* Qué técnico intervino.
+* Qué se hizo.
+* Qué piezas se cambiaron.
+* Qué software se instaló.
+* Cuándo se actualizó el sistema operativo.
+* Cuándo ingresó al laboratorio.
+* Cuántas veces fue reparado.
+* Cuál es su estado actual.
+* Si tiene un caso abierto.
+* Si posee garantía vigente.
+
+La vista principal debe ser resumida y clara.
+
+Todos los detalles deben continuar disponibles dentro de los servicios y casos originales.
+
+El sistema debe consolidar automáticamente la información relevante de los diferentes módulos para construir el historial técnico completo del equipo.
